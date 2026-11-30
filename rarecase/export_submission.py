@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--repo", default="..", help="Thư mục gốc repo nộp bài")
     ap.add_argument("--source-name", default="data_v3_640")
     ap.add_argument("--pool-name", default="")
+    ap.add_argument("--split-rule", default="", help="Ghi đè mô tả cách chốt kho trong submission.json")
     args = ap.parse_args()
 
     repo = Path(args.repo)
@@ -61,7 +62,8 @@ def main():
     judge = pd.read_csv(args.judge)
     judge = judge[judge["query_id"] == args.query].dropna(subset=["relevant"])
     rel = dict(zip(judge["name"], judge["relevant"].astype(int)))
-    reason = dict(zip(judge["name"], judge.get("reason", pd.Series([""] * len(judge))).fillna("")))
+    reasons = judge["reason"] if "reason" in judge.columns else pd.Series("", index=judge.index)
+    reason = dict(zip(judge["name"], reasons.astype("string").fillna("")))
     meta = pd.read_csv(args.metadata).set_index("name")
 
     sel_rows, report, missing, names = [], {}, {}, []
@@ -111,7 +113,10 @@ def main():
         "evaluation_unit": "image",
         "baseline": {"name": MODE_NAME[args.baseline], "seed": args.seed if args.baseline == "metadata" else None},
         "proposed": {"name": MODE_NAME[args.proposed], "seed": args.seed if args.proposed == "metadata" else None},
-        "split_rule": f"Chốt kho {n_pool} ảnh (bỏ ảnh trùng byte-by-byte) trước khi tìm; cả hai cách tìm trên cùng kho, cùng K, cùng ngưỡng bỏ ảnh gần trùng.",
+        "split_rule": args.split_rule or (
+            f"Chốt kho {n_pool} ảnh trước khi tìm (bỏ ảnh trùng byte-by-byte; nếu dùng --frac thì lấy tỉ lệ đó mỗi "
+            "nguồn với seed cố định và giữ hết ảnh xích lô/ba gác/xe lam/container). Cả hai cách tìm trên cùng kho, "
+            "cùng K, cùng ngưỡng bỏ ảnh gần trùng (cosine > 0.95)."),
         "verification_rule": q["definition"],
         "k": args.k,
         "scenario": f"{q['text_vi']} (truy vấn: \"{q['text_en']}\")",

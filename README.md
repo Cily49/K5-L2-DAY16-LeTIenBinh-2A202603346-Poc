@@ -78,9 +78,9 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 
 ## Khung báo cáo nộp bài
 
-> **Trạng thái: bản nháp.** Pipeline, công cụ và demo đã chạy xong. **Chưa có kết quả chấm tay**, nên mọi ô
-> precision@K bên dưới đang để `…` và `submission.json` vẫn là `draft`. Các con số khác trong báo cáo là số đo
-> thật từ lần chạy ngày 2026-11-30. Không điền precision bằng điểm số của model.
+> **Trạng thái:** tình huống nộp **A03 (giao thông lúc hoàng hôn)** đã được chấm tay đủ K = 20 cho cả hai cách.
+> Tình huống quan hệ R01 mới chấm 16 ảnh nên chỉ ghi là kết quả dở dang. Chỉ số "thời gian tìm đủ N ca" chưa đo.
+> Mọi con số là số đo thật từ lần chạy ngày 2026-11-30; precision lấy từ kết quả chấm tay, không dùng điểm của model.
 
 Đề tài của nhóm: **N3-07B · Tìm ca hiếm bằng truy vấn văn bản (CLIP)**, khối "Tạo và tìm dữ liệu".
 Code nằm trong [`rarecase/`](rarecase/); hướng dẫn chạy chi tiết ở [`rarecase/README.md`](rarecase/README.md).
@@ -92,14 +92,19 @@ ví dụ "người đứng cạnh ô tô" hoặc "xe ba gác chở hàng". Nhãn
 cái, không cho biết **quan hệ** giữa vật thể (đứng *cạnh*) hay **loại con** (xích lô, ba gác và xe lam đều chung
 lớp `Other vehicle`).
 
-**Tình huống chính để nộp (R01):** *một người đi bộ đứng cạnh ô tô*. Chọn tình huống quan hệ vì đây là câu hỏi
-nghiên cứu cốt lõi của đề B: tìm theo nhãn có đủ không, và có tìm đúng quan hệ giữa các vật thể không.
+**Tình huống nộp (A03):** *giao thông lúc hoàng hôn*. Bộ dữ liệu không có nhãn thời điểm theo từng ảnh; nhãn
+`dawn/dusk` chỉ được suy ra từ tên một video (`sunset`). Câu hỏi: lọc theo nhãn thô này có đủ không, và CLIP có
+lọc lại được những khung hình thật sự giống hoàng hôn không. Nhóm nộp A03 vì đây là tình huống duy nhất được chấm
+đủ K = 20 cho cả ba cách.
+
+**Tình huống quan hệ (R01, dở dang):** *một người đi bộ đứng cạnh ô tô*. Đây là câu hỏi cốt lõi của đề B (có tìm
+đúng quan hệ giữa các vật thể không), nhưng mới chấm 16 ảnh nên chỉ dùng cho phần phân tích lỗi.
 
 **Giả thuyết.**
 1. Lọc metadata rồi xếp hạng bằng CLIP (pilot) cho precision@20 cao hơn lọc metadata rồi lấy ngẫu nhiên (baseline,
    tương đương "lọc tay").
-2. Với các ca mà nhãn không phân biệt được (ba gác, xích lô), CLIP tạo khác biệt lớn. Với ca quan hệ (R01), CLIP
-   giúp ít hơn, vì CLIP nhận ra vật thể tốt hơn hiểu quan hệ không gian.
+2. Khi nhãn thô hoặc nhiễu (như `dawn/dusk` suy từ tên video), CLIP xếp hạng lại trong số ảnh qua lọc sẽ đẩy
+   ảnh đúng lên đầu. Với ca quan hệ (R01), CLIP giúp ít hơn, vì CLIP nhận ra vật thể tốt hơn hiểu quan hệ không gian.
 
 **Tài liệu đã đọc.**
 - Radford et al., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), ICML 2021:
@@ -176,27 +181,38 @@ Metadata / CLIP / Hybrid. Mỗi lần tìm mất khoảng 10–130 ms.
 
 | | Baseline | Proposed (pilot) |
 |---|---|---|
-| Cách tìm | Lọc metadata `min_person ≥ 1`, `min_car ≥ 1`, `near_person_car = 1`, rồi xếp **ngẫu nhiên** (seed 0) | Cùng bộ lọc, rồi xếp hạng bằng CLIP theo câu `a person standing next to a car` |
-| Số ảnh qua bộ lọc | 93 | 93 |
+| Cách tìm | Lọc metadata `timeofday = dawn/dusk`, rồi xếp **ngẫu nhiên** (seed 0) | Cùng bộ lọc, rồi xếp hạng bằng CLIP theo câu `traffic at sunset` |
+| Số ảnh qua bộ lọc | 53 (đều là khung hình của video `sunset`) | 53 |
+
+**Tiêu chí xác minh** (`verification_rule`): ĐÚNG khi trời chạng vạng hoặc hoàng hôn (ánh vàng cam, hoặc sắp tối
+nhưng chưa tối hẳn). Chấm mù: ảnh của ba cách được trộn chung và ẩn nguồn, tổng 45 ảnh khác nhau cho A03.
+Cả 45 ảnh đều đã chấm.
+
+**Kết quả A03** (bằng chứng: [`evidence/selected.csv`](evidence/selected.csv), [`data_manifest.csv`](data_manifest.csv)):
+
+| Cách | P@5 | P@10 | **P@20** | Số nhóm cảnh trong top 20 |
+|---|---|---|---|---|
+| Baseline: metadata, ngẫu nhiên | 0/5 | 5/10 | **9/20 = 45%** | 1 (video `sunset`) |
+| **Proposed: metadata + CLIP** | **5/5** | **10/10** | **17/20 = 85%** | 1 (video `sunset`) |
+| Tham khảo: chỉ CLIP, không lọc | 3/5 | 5/10 | 10/20 = 50% | 3 (`vst` 9, `sunset` 8, `saigon_rain` 3) |
+
+Proposed tăng P@20 thêm 40 điểm phần trăm so với baseline (17/20 so với 9/20), và đúng toàn bộ 10 kết quả đầu.
+Ba ảnh sai của proposed nằm ở hạng 14, 17 và 20, tức ở cuối danh sách, đúng như kỳ vọng của một cách xếp hạng.
+
+**Giới hạn của kết quả này.**
+- **Chỉ một nhóm cảnh:** bộ lọc `dawn/dusk` chỉ khớp một video, nên cả hai cách đều lấy từ cùng một chuyến quay.
+  Kết quả cho thấy CLIP sắp xếp lại tốt *trong* một video, chưa chứng minh được trên nhiều cảnh khác nhau.
+- **Một người chấm:** chưa đo độ đồng thuận. Có ảnh nằm sát ranh giới tiêu chí (xem phần phân tích lỗi).
+- **Chưa ghi lý do sai** cho các ảnh bị chấm Sai.
+
+**R01 (dở dang).** Có 16 ảnh được chấm, cả 16 đều Sai. Các ảnh này được chấm trên bản demo trước khi nâng ngưỡng
+`near_person_car` lên 30 px, nên chỉ 11 ảnh còn nằm trong kết quả hiện tại: 0/7 ảnh đã chấm của CLIP và 0/4 của
+proposed là đúng, còn baseline chưa có ảnh nào được chấm. Chưa đủ để tính precision@20.
 
 `near_person_car` là quy tắc trên box 2D: người cao ít nhất 30 px, khoảng hở ngang tới xe không quá 0,5 lần chiều
-cao người, chân người và đáy xe lệch nhau không quá 0,3 lần chiều cao xe. Ngưỡng 30 px được nâng từ 10 px **sau khi
-xem top kết quả của R01 và trước khi chấm**: ở 10 px, một nửa trong 170 ảnh được gắn cờ có người chỉ cao
-26 px trở xuống, quá xa để xác nhận.
-
-**Tiêu chí xác minh** (`verification_rule`): ĐÚNG khi có ít nhất một người đi bộ ở ngoài xe, đứng hoặc đi sát cạnh
-một ô tô (cùng độ sâu, cách dưới khoảng 1 m). SAI khi người ngồi trên xe máy, hoặc người ở xa chỉ chồng hình lên xe.
-Chấm mù: ảnh của các cách được trộn chung và ẩn nguồn (55 ảnh khác nhau cho R01).
-
-**Kết quả R01** (chưa chấm, cần điền sau khi chấm):
-
-| Cách | Đúng / K | precision@20 | Số nhóm cảnh trong top 20 | Bằng chứng |
-|---|---|---|---|---|
-| Baseline (metadata, ngẫu nhiên) | … / 20 | … | … | [`evidence/selected.csv`](evidence/selected.csv) |
-| Proposed (metadata + CLIP) | … / 20 | … | … | [`evidence/selected.csv`](evidence/selected.csv) |
-| Tham khảo: chỉ CLIP, không lọc | … / 20 | … | … | `rarecase/demo_vn/runs.csv` |
-
-`export_submission.py` in sẵn tử số, mẫu số, số nhóm cảnh và một ví dụ sai để chép vào bảng này.
+cao người, chân người và đáy xe lệch nhau không quá 0,3 lần chiều cao xe. Ngưỡng 30 px được nâng từ 10 px sau khi
+xem top kết quả của R01: ở 10 px, một nửa trong 170 ảnh được gắn cờ có người chỉ cao 26 px trở xuống, quá xa để
+xác nhận. Với ngưỡng 30 px còn 93 ảnh được gắn cờ.
 
 **Dấu hiệu phụ, không phải kết quả xác minh.** Với 4 câu về loại xe hiếm, nhóm đếm số ảnh trong top 20 lấy từ đúng
 nguồn ảnh của loại xe đó. Đây chỉ là chỉ số thay thế, vì ảnh từ nguồn khác vẫn có thể đúng và ảnh đúng nguồn vẫn có
@@ -209,12 +225,30 @@ thể sai.
 | B03 container | 0/20 | 14/20 | 13/20 |
 | B04 xe lam | 1/20 | 10/20 | 11/20 |
 
-**Chỉ số thứ hai của đề, thời gian tìm đủ N ca so với lọc tay: chưa đo.** Kế hoạch: với R01 và N = 10, bấm giờ
+**Chỉ số thứ hai của đề, thời gian tìm đủ N ca so với lọc tay: chưa đo bằng đồng hồ.** Thay thế tạm bằng số ảnh
+phải xem: với A03 và N = 5, proposed chỉ cần xem 5 ảnh (hạng 1–5 đều đúng), còn theo thứ tự baseline phải xem
+10 ảnh (5 ảnh đầu đều sai, ca đúng đầu tiên ở hạng 6). Với N = 10, proposed cần 10 ảnh; baseline chỉ có 9 ca đúng
+trong top 20 nên chưa đủ. Số liệu này lấy từ kết quả chấm, chưa phải thời gian thật. Kế hoạch đo thật:
+với N = 10, bấm giờ
 lượt lướt ảnh theo thứ tự baseline và lượt theo thứ tự pilot cho tới khi đủ 10 ảnh đúng; ghi số giây và số ảnh đã xem.
 
 ### Phân tích lỗi và bước tiếp theo
 
-Các ca dưới đây được quan sát khi xem top 12 trước lúc chấm chính thức, nên cần xác nhận lại khi chấm.
+**A03, từ kết quả chấm.**
+
+1. **Nhãn suy từ tên video là nhãn thô.** Cả 20 ảnh của baseline đều thuộc video `sunset`, nhưng chỉ 9 ảnh được chấm
+   là hoàng hôn. Video quay cả lúc trời còn sáng và lúc đã tối, nên nhãn `dawn/dusk` gán cho cả video là sai với
+   khoảng một nửa số khung hình. Ví dụ sai: `mem_sunset_sunset_frame_02104.jpg` (baseline hạng 1, trời đã tối, đèn
+   đường bật). Độ sáng trung bình của ảnh sai trong baseline là 88, của ảnh đúng là 73.
+2. **CLIP không lọc thì nhầm cảnh tối hoặc u ám với hoàng hôn.** Cách chỉ dùng CLIP có 10/20 ảnh sai, gồm cảnh đêm
+   có đèn (`vst`, hạng 1) và cảnh mưa u ám ở Sài Gòn (hạng 4 và 6). Bộ lọc metadata loại các nguồn này, nên proposed
+   tốt hơn cả CLIP lẫn baseline.
+3. **Ca sai của proposed:** `mem_sunset_sunset_frame_02418.jpg` (hạng 14) cùng hai ảnh ở hạng 17 và 20. Điểm CLIP
+   giảm dần, nên ảnh sai dồn về cuối danh sách. Nếu chỉ cần 10 ca, proposed không có ảnh sai nào.
+4. **Ranh giới tiêu chí.** Một số ảnh baseline có mây hồng cam nhưng trời còn sáng (hạng 2 và 4) bị chấm Sai. Tiêu
+   chí "chạng vạng/hoàng hôn" có vùng mờ, nên cần người chấm thứ hai để đo độ đồng thuận.
+
+**R01, quan sát khi xem top 12 trước lúc chấm** (cần xác nhận khi chấm đủ):
 
 1. **Nhãn nhiễu làm baseline sai.** `ov_ba_gac_020.jpg` (baseline hạng 4) qua được bộ lọc "có người, có ô tô, đứng
    cạnh", nhưng trong ảnh chủ yếu là người bán hàng bên xe ba gác chở bánh mì và không thấy rõ ô tô. Hai khung hình
@@ -230,7 +264,9 @@ Các ca dưới đây được quan sát khi xem top 12 trước lúc chấm ch�
    ánh đúng giao thông Việt Nam đông xe máy.
 
 **Bước tiếp theo.**
-- Chấm R01 (55 ảnh) để có precision@20 thật, đo thời gian tìm đủ 10 ca, rồi chạy `export_submission.py`.
+- Chấm đủ R01 (55 ảnh) để kiểm chứng giả thuyết 2 trên ca quan hệ, và ghi lý do cho các ảnh bị chấm Sai.
+- Thêm một tình huống có nhiều nhóm cảnh (ví dụ B02 ba gác) để kết quả không chỉ đến từ một video.
+- Bấm giờ thật cho chỉ số "thời gian tìm đủ N ca".
 - Thêm ước lượng độ sâu (ví dụ Depth Anything V2 Small): chỉ tính "cạnh nhau" khi độ sâu ở chân người và ở đáy xe
   lệch nhau không quá khoảng 15%. So với quy tắc 2D trên cùng R01, cùng K.
 - Nhờ người thứ hai chấm độc lập (`eval_precision.py agree`) để đo độ đồng thuận của tiêu chí.
@@ -240,8 +276,10 @@ Các ca dưới đây được quan sát khi xem top 12 trước lúc chấm ch�
 **Bước demo** (`python serve_demo.py`, mở http://localhost:8765):
 1. Phần "4 · Tìm tự do": gõ `a person standing next to a car`, so ba cột. Gõ thêm `a three-wheeled cargo cart` để
    thấy CLIP tìm được ba gác, trong khi metadata chỉ biết "phương tiện khác".
-2. Phần "2 · So sánh 3 cách" của R01: viền xanh là đúng, đỏ là sai; đọc P@5/10/20 ở đầu mỗi cột.
-3. Giải thích một ca sai: `vst_wxu3K3XvzzVGI7BFtWiMgw.jpg`, CLIP thấy người và xe nhưng không hiểu "cạnh".
+2. Phần "2 · So sánh 3 cách" của A03 (nhập `judge.csv` bằng nút "Nhập CSV" nếu trình duyệt chưa có kết quả chấm):
+   viền xanh là đúng, đỏ là sai; Hybrid đúng toàn bộ 10 ảnh đầu, baseline sai 5 ảnh đầu.
+3. Giải thích một ca sai: `mem_sunset_sunset_frame_02104.jpg`, baseline hạng 1. Ảnh nằm trong video "sunset" nhưng
+   trời đã tối, nên nhãn suy từ tên video là sai.
 
 **Đóng góp thành viên:** *(nhóm điền: ai chấm ảnh, ai đo thời gian, ai viết báo cáo, ai trình bày)*
 
