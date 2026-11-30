@@ -13,6 +13,10 @@ Tìm ca hiếm trong BDD100K bằng câu mô tả (CLIP), kết hợp lọc theo
 | `queries.csv` | 34 truy vấn, 4 nhóm: R (quan hệ giữa vật thể, trọng tâm), A (metadata làm được), B (chỉ CLIP), C (cần cả hai). Cột `definition` là tiêu chí ĐÚNG/SAI khi chấm, `core = 1` là bộ rút gọn 9 câu, `filters` là bộ lọc cho chế độ metadata và hybrid |
 | `eval_precision.py` | Bước 5: xuất ảnh cần chấm, tính P@5/10/20, thống kê lý do sai, đo độ đồng thuận 2 người chấm |
 | `judge_app.py` | Giao diện chấm Đúng/Sai từng ảnh, hiện tiêu chí, bắt chọn lý do khi chấm Sai, tự lưu |
+| `prepare_metadata_yolo.py` | Bước 1 cho dữ liệu YOLO `data_v3_640` (giao thông Việt Nam), có `--frac` để lấy tập con |
+| `export_html.py` | Xuất demo HTML tĩnh: chấm mù, so sánh 3 cách, tổng kết P@K, xuất/nhập `judge.csv` |
+| `serve_demo.py` | Server nhỏ (chỉ thư viện chuẩn) phục vụ demo HTML và thêm tab "Tìm tự do": gõ câu bất kỳ, CLIP tìm ngay |
+| `export_submission.py` | Chuyển kết quả chấm sang `evidence/selected.csv`, `data_manifest.csv`, `submission.json` của đề B |
 
 ## Chạy trên Colab (Runtime → GPU T4)
 
@@ -57,6 +61,8 @@ python prepare_metadata_yolo.py --data path/to/data_v3_640 --out data_vn/metadat
 python build_index.py --metadata data_vn/metadata.csv --out index_vn --tiles --batch 32 --workers 0
 python export_html.py --queries queries_vn.csv --index index_vn --metadata data_vn/metadata.csv --out demo_vn --dedup 0.95
 # mở demo_vn/index.html: 1) chấm mù  2) so sánh 3 cách  3) tổng kết P@K  -> nút "Xuất judge.csv", lưu vào demo_vn/
+# Muốn gõ câu tự do khi trình bày: chạy server rồi mở http://localhost:8765 -> thêm tab "4 · Tìm tự do"
+python serve_demo.py --demo demo_vn --index index_vn --metadata data_vn/metadata.csv
 python eval_precision.py score --out demo_vn          # (tuỳ chọn) đối chiếu P@K bằng Python
 # Điền tệp nộp bài đề B ở thư mục gốc repo: evidence/selected.csv, data_manifest.csv, protocol trong submission.json
 python export_submission.py --judge demo_vn/judge.csv --runs demo_vn/runs.csv --metadata data_vn/metadata.csv \

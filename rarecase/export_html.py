@@ -171,6 +171,21 @@ td.best{font-weight:700;color:var(--accent)}
 .progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:4px}
 .progress i{display:block;height:100%;background:var(--accent)}
 .hide{display:none}
+.free form{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+.free .qline{display:flex;gap:8px}
+.free .qline input{flex:1;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.free .go{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 20px;font:inherit;font-weight:600;cursor:pointer}
+.free .go:disabled{opacity:.6;cursor:wait}
+.free .ex{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px}
+.free .ex button{border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:12px;padding:2px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.free details{margin-top:10px}
+.free summary{cursor:pointer;color:var(--muted)}
+.free .fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin-top:10px}
+.free .fl label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.free .fl label.ck{flex-direction:row;align-items:center;gap:6px}
+.free .fl select,.free .fl input[type=number]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.mini .sc{position:absolute;right:0;top:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:0 5px;border-bottom-left-radius:4px}
+.err{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -180,6 +195,7 @@ td.best{font-weight:700;color:var(--accent)}
     <button data-v="judge" class="on">1 · Chấm mù</button>
     <button data-v="compare">2 · So sánh 3 cách</button>
     <button data-v="summary">3 · Tổng kết</button>
+    <button data-v="free" id="navfree" class="hide">4 · Tìm tự do</button>
   </nav>
   <div class="tools">
     <span id="prog"></span>
@@ -288,14 +304,77 @@ function renderSummary() {
     <p class="note">Index: ${esc(D.index.model)} / ${esc(D.index.pretrained)} · cắt ô: ${D.index.tiles ? "có" : "không"} · viền vuông: ${D.index.pad_square ? "có" : "không"} · ${D.n_images.toLocaleString()} ảnh.</p>`;
 }
 
+// ---- 4 · Tìm tự do: chỉ hiện khi trang được mở qua serve_demo.py (có /api) ----
+let API = null;
+const FREE = {q: "", k: 20, dedup: true, tiles: true, f: {}, res: null, err: "", busy: false};
+const EXAMPLES = ["a person standing next to a car", "a cyclo rickshaw", "a woman wearing a conical hat",
+  "a motorbike carrying a large load of goods", "a dog on the street", "a street vendor selling fruit",
+  "a red car", "a bicycle carrying flowers", "a traffic police officer"];
+const MIN_LABEL = {person: "Người đi bộ", car: "Ô tô", motorcyclist: "Người đi xe máy", motor: "Xe máy (đỗ/không người)",
+  bike: "Xe đạp", cyclist: "Người đi xe đạp", bus: "Xe buýt", truck: "Xe tải", other_vehicle: "Phương tiện khác",
+  traffic_light: "Đèn giao thông", traffic_sign: "Biển báo"};
+
+function renderFree() {
+  if (!API) return `<p class="note">Phần này cần chạy <code>python serve_demo.py</code> rồi mở trang qua http://localhost.</p>`;
+  const f = FREE.f, opt = (k, lab) => `<label>${lab}<select data-f="${k}"><option value="">(tất cả)</option>${
+    API.options[k].map(v => `<option ${f[k] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
+  const mins = API.count_cols.filter(c => MIN_LABEL[c]).map(c =>
+    `<label>${MIN_LABEL[c]} ≥<input type="number" min="0" max="20" data-f="min_${c}" value="${f["min_" + c] || 0}"></label>`).join("");
+  const near = API.has_near ? `<label class="ck"><input type="checkbox" data-f="near_person_car" ${f.near_person_car ? "checked" : ""}>Người đứng cạnh ô tô (quy tắc box 2D)</label>` : "";
+  let body = "";
+  if (FREE.err) body = `<p class="err">${esc(FREE.err)}</p>`;
+  else if (FREE.res) {
+    const r = FREE.res;
+    body = `<p class="note">“${esc(r.query)}” · ${r.n_pass.toLocaleString()} / ${r.n_images.toLocaleString()} ảnh qua bộ lọc · ${r.ms} ms</p><div class="cols">${
+      D.modes.map(m => `<div class="col"><h3>${MODE_VI[m]}</h3>${r.runs[m].length < FREE.k ? `<div class="note">Trả về ${r.runs[m].length} ảnh.</div>` : ""}<div class="mini">${
+        r.runs[m].map((x, i) => `<div class="it"><span class="rk">#${i + 1}</span>${x.score == null ? "" : `<span class="sc">${x.score.toFixed(3)}</span>`}<img loading="lazy" src="${D.images[x.name] ? D.images[x.name].src : "api/img/" + encodeURIComponent(x.name)}" data-n="${esc(x.name)}" data-cap="${esc([x.source, x.tod, x.weather].join(" · "))}" alt=""></div>`).join("")
+      }</div></div>`).join("")}</div>`;
+  }
+  return `<div class="free"><h2>Tìm tự do</h2>
+    <p class="note">Gõ câu mô tả bằng tiếng Anh. CLIP chạy ngay trên máy (${esc(API.model)}, ${API.n_images.toLocaleString()} ảnh). Phần này chỉ để trình diễn, không tính vào Precision@K.</p>
+    <form id="ff"><div class="qline"><input id="fq" placeholder="ví dụ: a person standing next to a car" value="${esc(FREE.q)}" autocomplete="off">
+      <button class="go" ${FREE.busy ? "disabled" : ""}>${FREE.busy ? "Đang tìm…" : "Tìm"}</button></div>
+      <div class="ex">${EXAMPLES.map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <details ${Object.values(f).some(v => v && v !== "0") ? "open" : ""}><summary>Bộ lọc metadata (dùng cho Metadata và Hybrid) · Top K · bỏ ảnh gần trùng</summary>
+      <div class="fl">${opt("timeofday", "Thời điểm")}${opt("weather", "Thời tiết")}${opt("scene", "Nguồn / cảnh")}${mins}
+        <label>Top K<select id="fk">${[10, 20, 40].map(k => `<option ${k === FREE.k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+        <label class="ck"><input type="checkbox" id="fd" ${FREE.dedup ? "checked" : ""}>Bỏ ảnh gần trùng (cosine &gt; 0.95)</label>
+        <label class="ck"><input type="checkbox" id="ft" ${FREE.tiles ? "checked" : ""} ${API.tiles ? "" : "disabled"}>Dùng điểm 4 ô</label>${near}</div></details>
+    </form>${body}</div>`;
+}
+
+async function runFree() {
+  FREE.q = $("#fq").value.trim(); FREE.k = +$("#fk").value; FREE.dedup = $("#fd").checked; FREE.tiles = $("#ft").checked;
+  FREE.f = {};
+  document.querySelectorAll("[data-f]").forEach(el => {
+    const v = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+    if (v && v !== "0") FREE.f[el.dataset.f] = v;
+  });
+  if (!FREE.q) { FREE.err = "Nhập câu truy vấn tiếng Anh."; FREE.res = null; return render(); }
+  const filters = {};
+  for (const [k, v] of Object.entries(FREE.f)) filters[k] = k.startsWith("min_") ? +v : k === "near_person_car" ? [1] : [v];
+  FREE.busy = true; FREE.err = ""; render();
+  try {
+    const p = new URLSearchParams({q: FREE.q, k: FREE.k, dedup: FREE.dedup ? 0.95 : 0, tiles: FREE.tiles ? 1 : 0, filters: JSON.stringify(filters)});
+    const r = await fetch("api/search?" + p);
+    const x = await r.json();
+    if (!r.ok) throw new Error(x.error || r.status);
+    FREE.res = x;
+  } catch (e) { FREE.err = "Lỗi khi tìm: " + e.message; FREE.res = null; }
+  FREE.busy = false; render();
+}
+
 function render() {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  $(".wrap").style.gridTemplateColumns = view === "summary" ? "1fr" : "270px 1fr";
-  $("#qs").classList.toggle("hide", view === "summary");
+  const wide = view === "summary" || view === "free";
+  $(".wrap").style.gridTemplateColumns = wide ? "1fr" : "270px 1fr";
+  $("#qs").classList.toggle("hide", wide);
   const q = Q(cur);
-  $("#main").innerHTML = view === "judge" ? renderJudge(q) : view === "compare" ? renderCompare(q) : renderSummary();
+  $("#main").innerHTML = view === "judge" ? renderJudge(q) : view === "compare" ? renderCompare(q)
+    : view === "free" ? renderFree() : renderSummary();
   renderSide();
 }
+document.addEventListener("submit", e => { if (e.target.id === "ff") { e.preventDefault(); runFree(); } });
 
 document.addEventListener("click", e => {
   const t = e.target;
@@ -307,9 +386,12 @@ document.addEventListener("click", e => {
     if (!J[k]) delete J[k];
     save(); const y = scrollY; render(); scrollTo(0, y);
   }
+  else if (t.matches("[data-ex]")) { $("#fq").value = t.dataset.ex; runFree(); }
   else if (t.matches("img[data-n]")) {
     const im = D.images[t.dataset.n];
-    $("#lbimg").src = im.src; $("#lbcap").textContent = `${t.dataset.n} · ${im.source} · ${im.tod} · ${im.weather}`;
+    const full = API ? "api/img/" + encodeURIComponent(t.dataset.n) : t.getAttribute("src");
+    $("#lbimg").src = full;
+    $("#lbcap").textContent = `${t.dataset.n} · ${t.dataset.cap || (im ? [im.source, im.tod, im.weather].join(" · ") : "")}`;
     $("#lb").classList.add("on");
   }
   else if (t.closest("#lb")) $("#lb").classList.remove("on");
@@ -356,6 +438,8 @@ $("#imp").onchange = async e => {
 $("#rst").onclick = () => { if (confirm("Xoá toàn bộ kết quả chấm lưu trong trình duyệt này?")) { J = {}; save(); render(); } };
 $("#title").textContent = D.title;
 render();
+if (location.protocol.startsWith("http"))
+  fetch("api/info").then(r => r.ok ? r.json() : null).then(x => { if (x) { API = x; $("#navfree").classList.remove("hide"); } }).catch(() => {});
 </script>
 </body>
 </html>
