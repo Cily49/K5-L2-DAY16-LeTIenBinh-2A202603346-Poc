@@ -81,8 +81,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, help="Thư mục data_v3_640 (có images/ và labels/)")
     ap.add_argument("--out", default="data/metadata.csv")
-    ap.add_argument("--min-person-h", type=float, default=10,
-                    help="Chiều cao người tối thiểu (px) cho quy tắc người cạnh ô tô; ảnh ở đây cao 360 px")
+    ap.add_argument("--min-person-h", type=float, default=30,
+                    help="Chiều cao người tối thiểu (px) cho quy tắc người cạnh ô tô; ảnh ở đây cao 360 px. "
+                         "Ban đầu đặt 10 px; sau khi xem top 12 của R01 thấy một nửa ảnh được gắn cờ có người "
+                         "cao <= 26 px (quá xa để xác nhận), nên nâng lên 30 px trước khi chấm.")
     ap.add_argument("--frac", type=float, default=1.0,
                     help="Lấy tập con: tỉ lệ ảnh mỗi nguồn (ví dụ 0.15) để demo nhanh; nguồn hiếm giữ hết")
     ap.add_argument("--seed", type=int, default=0)
