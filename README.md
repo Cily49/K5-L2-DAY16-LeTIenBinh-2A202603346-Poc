@@ -274,7 +274,7 @@ lượt lướt ảnh theo thứ tự baseline và lượt theo thứ tự pilot
 
 ### Demo và đóng góp
 
-**Bước demo** (`python serve_demo.py`, mở http://localhost:8765):
+**Kế hoạch demo** (nhóm chưa thuyết trình; chạy `python serve_demo.py`, mở http://localhost:8765):
 1. Phần "4 · Tìm tự do": gõ `a person standing next to a car`, so ba cột. Gõ thêm `a three-wheeled cargo cart` để
    thấy CLIP tìm được ba gác, trong khi metadata chỉ biết "phương tiện khác".
 2. Phần "2 · So sánh 3 cách" của A03 (nhập `judge.csv` bằng nút "Nhập CSV" nếu trình duyệt chưa có kết quả chấm):
@@ -284,12 +284,10 @@ lượt lướt ảnh theo thứ tự baseline và lượt theo thứ tự pilot
 
 **Thành viên nhóm** (mã nhóm `2A202603346`):
 
-| Thành viên | Mã học viên | Vai trò / việc |
-|---|---|---|
-| Lê Tiến Bình | 2A202603346 | Trưởng nhóm |
-| Trần Thu Huyền | 2A202603274 | … |
-| Chu Tuấn Ngọc | 2A202603234 | … |
-| Ninh Hải Nam | 2A202603276 | … |
-| Nguyễn Quốc Hưng | 2A202604038 | … |
-
-*(Nhóm điền cột việc: ai chấm ảnh, ai đo thời gian, ai viết báo cáo, ai trình bày demo.)*
+| Thành viên | Mã học viên |
+|---|---|
+| Lê Tiến Bình (trưởng nhóm) | 2A202603346 |
+| Trần Thu Huyền | 2A202603274 |
+| Chu Tuấn Ngọc | 2A202603234 |
+| Ninh Hải Nam | 2A202603276 |
+| Nguyễn Quốc Hưng | 2A202604038 |
