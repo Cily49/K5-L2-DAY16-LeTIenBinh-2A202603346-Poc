@@ -1,0 +1,10 @@
+# Dữ liệu, index và ảnh không đưa lên repo (dung lượng lớn, quyền chia sẻ chưa rõ,
+# metadata chứa đường dẫn máy cá nhân). Chạy lại theo rarecase/README.md để tạo.
+rarecase/data*/
+rarecase/index*/
+rarecase/eval/
+rarecase/demo*/
+rarecase/*.log
+*.npy
+__pycache__/
+.venv/

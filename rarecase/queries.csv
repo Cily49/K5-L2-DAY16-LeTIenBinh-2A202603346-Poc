@@ -1,0 +1,35 @@
+id,group,core,text_en,text_vi,definition,filters
+R01,R,1,a person standing next to a car,Người đứng cạnh ô tô,"ĐÚNG: có ít nhất một người đi bộ ở ngoài xe, đứng/đi sát cạnh một ô tô (khoảng cách ước lượng dưới ~1 m, cùng độ sâu). SAI: người ngồi trong xe, người đi xe máy/xe đạp, người ở xa chỉ chồng hình lên xe.","{""min_person"": 1, ""min_car"": 1, ""near_person_car"": [1]}"
+R02,R,1,a person getting into or out of a car,Người đang lên hoặc xuống ô tô,"ĐÚNG: thấy rõ cửa xe đang mở và có người ở ngay cửa. SAI: cửa đóng, hoặc không thấy cửa xe.","{""min_person"": 1, ""min_car"": 1, ""near_person_car"": [1]}"
+R03,R,1,a cyclist riding next to a bus,Người đi xe đạp cạnh xe buýt,"ĐÚNG: có người trên xe đạp ở ngay bên cạnh (trước/sau/bên hông) một xe buýt, cùng làn hoặc làn kề. SAI: xe máy, người dắt bộ ở vỉa hè xa, xe buýt và xe đạp cách nhau nhiều xe.","{""min_bike"": 1, ""min_bus"": 1}"
+R04,R,1,a pedestrian walking in front of a truck,Người đi bộ ngay trước đầu xe tải,"ĐÚNG: người đi bộ ở phía trước đầu xe tải, gần xe (cùng độ sâu). SAI: người ở xa phía sau, chỉ chồng hình lên xe tải.","{""min_person"": 1, ""min_truck"": 1}"
+A01,A,0,a snowy highway at night,Đường cao tốc ban đêm có tuyết,"ĐÚNG: cao tốc, trời tối, thấy tuyết trên đường/lề hoặc đang rơi.","{""timeofday"": [""night""], ""weather"": [""snowy""], ""scene"": [""highway""]}"
+A02,A,0,a city street in thick fog,Phố trong sương mù dày,"ĐÚNG: phố đô thị, sương mù làm mờ rõ rệt các vật ở xa.","{""weather"": [""foggy""], ""scene"": [""city street""]}"
+A03,A,0,a residential street at dusk in the rain,Khu dân cư lúc chạng vạng trời mưa,"ĐÚNG: khu dân cư, trời chạng vạng (không tối hẳn), có dấu hiệu mưa (đường ướt, giọt nước, gạt mưa).","{""timeofday"": [""dawn/dusk""], ""weather"": [""rainy""], ""scene"": [""residential""]}"
+A04,A,0,a crowded street with many pedestrians,Phố đông người đi bộ,"ĐÚNG: thấy từ 5 người đi bộ trở lên.","{""scene"": [""city street""], ""min_person"": 5}"
+A05,A,0,a bus on a city street at night,Xe buýt trên phố ban đêm,"ĐÚNG: có xe buýt nhìn thấy được, phố đô thị, trời tối.","{""timeofday"": [""night""], ""scene"": [""city street""], ""min_bus"": 1}"
+A06,A,0,a truck on a snowy road,Xe tải trên đường tuyết,"ĐÚNG: có xe tải, có tuyết trên đường/lề hoặc đang rơi.","{""weather"": [""snowy""], ""min_truck"": 1}"
+A07,A,0,a cyclist on a highway,Người đi xe đạp trên cao tốc,"ĐÚNG: cao tốc và có người trên xe đạp (không tính xe máy).","{""scene"": [""highway""], ""min_bike"": 1}"
+A08,A,0,driving inside a tunnel,Xe chạy trong hầm,"ĐÚNG: camera đang ở bên trong hầm (thấy trần/thành hầm).","{""scene"": [""tunnel""]}"
+A09,A,0,a parking lot at night,Bãi đỗ xe ban đêm,"ĐÚNG: bãi đỗ xe (nhiều ô đỗ/xe đỗ thành hàng), trời tối.","{""timeofday"": [""night""], ""scene"": [""parking lot""]}"
+A10,A,0,a gas station,Trạm xăng,"ĐÚNG: thấy cột bơm xăng hoặc mái che trạm xăng.","{""scene"": [""gas stations""]}"
+B01,B,0,a flooded road,Đường ngập nước,"ĐÚNG: nước đọng phủ một phần đáng kể mặt đường (không chỉ đường ướt).","{""weather"": [""rainy""]}"
+B02,B,0,road construction with traffic cones,Công trường có cọc tiêu,"ĐÚNG: thấy cọc tiêu/rào chắn thi công trên hoặc sát mặt đường.",{}
+B03,B,0,a truck overloaded with cargo,Xe tải chở hàng cồng kềnh,"ĐÚNG: thùng xe tải hở, hàng chất cao hoặc tràn ra ngoài thùng.","{""min_truck"": 1}"
+B04,B,1,a person wearing a raincoat,Người mặc áo mưa,"ĐÚNG: thấy rõ ít nhất một người mặc áo mưa/áo poncho. Không cần trời đang mưa.","{""weather"": [""rainy""], ""min_person"": 1}"
+B05,B,0,strong headlight glare at night,Đèn pha gây chói ban đêm,"ĐÚNG: đèn pha xe ngược chiều tạo vùng lóa lớn làm mất chi tiết xung quanh.","{""timeofday"": [""night""]}"
+B06,B,1,a person with a hand cart,Người đi cùng xe đẩy hàng,"ĐÚNG: thấy một người đang cầm/đứng sát một xe đẩy, xe kéo tay hoặc xe hàng. SAI: xe nôi, vali kéo.","{""min_person"": 1}"
+B07,B,0,a police car or an ambulance,Xe cảnh sát hoặc xe cứu thương,"ĐÚNG: thấy rõ dấu hiệu xe cảnh sát/cứu thương (đèn ưu tiên, chữ, sơn đặc trưng).",{}
+B08,B,0,a car accident on the road,Tai nạn trên đường,"ĐÚNG: thấy xe hư hỏng/va chạm hoặc xe nằm sai vị trí do tai nạn.",{}
+B09,B,0,a fallen tree or debris on the road,Cây đổ hoặc vật cản trên đường,"ĐÚNG: có cây, cành lớn hoặc vật cản nằm trên mặt đường.",{}
+B10,B,0,a dirty or wet windshield,Kính chắn gió bẩn hoặc đọng nước,"ĐÚNG: thấy vết bẩn, giọt nước hoặc vệt gạt mưa trên kính chắn gió.",{}
+C01,C,1,a cyclist at night in the rain,Người đi xe đạp ban đêm dưới mưa,"ĐÚNG: có người trên xe đạp, trời tối, có dấu hiệu mưa.","{""timeofday"": [""night""], ""weather"": [""rainy""], ""min_bike"": 1}"
+C02,C,0,a pedestrian holding an umbrella at night,Người cầm ô ban đêm,"ĐÚNG: thấy ít nhất một người cầm ô mở, trời tối.","{""timeofday"": [""night""], ""min_person"": 1}"
+C03,C,0,a flooded street at night,Đường ngập ban đêm,"ĐÚNG: trời tối và nước đọng phủ một phần đáng kể mặt đường.","{""timeofday"": [""night""], ""weather"": [""rainy""]}"
+C04,C,0,a construction zone on a highway,Thi công trên cao tốc,"ĐÚNG: cao tốc và thấy cọc tiêu/rào/máy thi công.","{""scene"": [""highway""]}"
+C05,C,1,people standing at a bus stop in the rain,Người đứng ở trạm xe buýt dưới mưa,"ĐÚNG: thấy mái che hoặc biển trạm xe buýt, có người đứng ở đó, có dấu hiệu mưa. Không cần xác nhận họ đang chờ xe.","{""weather"": [""rainy""], ""min_person"": 1}"
+C06,C,0,a motorcycle in heavy snow,Xe máy trong tuyết dày,"ĐÚNG: có xe máy và tuyết dày trên đường hoặc đang rơi nhiều.","{""weather"": [""snowy""], ""min_motor"": 1}"
+C07,C,0,children on a crosswalk,Trẻ em trên vạch qua đường,"ĐÚNG: có người trông rõ là trẻ em (thấp hơn hẳn người lớn) đứng trên vạch kẻ qua đường. Không cần xác nhận đang qua đường.","{""min_person"": 1}"
+C08,C,1,a pedestrian on a crosswalk at night,Người đi bộ trên vạch qua đường ban đêm,"ĐÚNG: người đi bộ đứng trên vạch kẻ qua đường, trời tối.","{""timeofday"": [""night""], ""min_person"": 1}"
+C09,C,0,a truck with cargo on a foggy highway,Xe tải chở hàng trên cao tốc sương mù,"ĐÚNG: cao tốc, sương mù, có xe tải chở hàng nhìn thấy được.","{""weather"": [""foggy""], ""scene"": [""highway""], ""min_truck"": 1}"
+C10,C,0,people in raincoats riding motorbikes,Người mặc áo mưa đi xe máy,"ĐÚNG: thấy ít nhất một người mặc áo mưa đang ngồi trên xe máy.","{""weather"": [""rainy""], ""min_motor"": 1}"

@@ -1,0 +1,7 @@
+open_clip_torch>=2.24
+torch
+pillow
+numpy
+pandas
+gradio>=4.0
+tabulate
