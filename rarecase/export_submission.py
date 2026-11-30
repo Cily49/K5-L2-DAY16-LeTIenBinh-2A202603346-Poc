@@ -52,6 +52,12 @@ def main():
     ap.add_argument("--repo", default="..", help="Thư mục gốc repo nộp bài")
     ap.add_argument("--source-name", default="data_v3_640")
     ap.add_argument("--pool-name", default="")
+    ap.add_argument("--rights-status", default="review", choices=["allowed", "review", "blocked"])
+    ap.add_argument("--license-ref", default="")
+    ap.add_argument("--rights-checked-on", default="")
+    ap.add_argument("--rights-checked-by", default="")
+    ap.add_argument("--group-id", default="", help="Mã nhóm học viên, ghi vào submission.json nếu có")
+    ap.add_argument("--status", default="", choices=["", "draft", "partial", "completed"])
     ap.add_argument("--split-rule", default="", help="Ghi đè mô tả cách chốt kho trong submission.json")
     args = ap.parse_args()
 
@@ -99,8 +105,9 @@ def main():
         m = meta.loc[n]
         man.append({"sample_id": sid, "source_name": args.source_name, "source_url": "",
                     "source_version": "data_v3_640", "source_item_id": n, "access_date": "",
-                    "license_ref": "", "rights_status": "review", "approved_use": "lab",
-                    "rights_checked_on": "", "rights_checked_by": "", "share_allowed": "no",
+                    "license_ref": args.license_ref, "rights_status": args.rights_status, "approved_use": "lab",
+                    "rights_checked_on": args.rights_checked_on, "rights_checked_by": args.rights_checked_by,
+                    "share_allowed": "no",
                     "transformations": "none", "checksum": "md5:" + md5(m["path"]), "role": "pool",
                     "group_id": scene_group({"source": m["source"], "name": n})})
     pd.DataFrame(man).to_csv(repo / "data_manifest.csv", index=False, encoding="utf-8")
@@ -121,6 +128,10 @@ def main():
         "k": args.k,
         "scenario": f"{q['text_vi']} (truy vấn: \"{q['text_en']}\")",
     })
+    if args.group_id:
+        sub["group_id"] = args.group_id
+    if args.status:
+        sub["status"] = args.status
     sub_path.write_text(json.dumps(sub, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"Tình huống {args.query}: {q['text_vi']}\n")

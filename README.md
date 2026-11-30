@@ -80,7 +80,7 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 
 > **Trạng thái:** tình huống nộp **A03 (giao thông lúc hoàng hôn)** đã được chấm tay đủ K = 20 cho cả hai cách.
 > Tình huống quan hệ R01 mới chấm 16 ảnh nên chỉ ghi là kết quả dở dang. Chỉ số "thời gian tìm đủ N ca" chưa đo.
-> Mọi con số là số đo thật từ lần chạy ngày 2026-11-30; precision lấy từ kết quả chấm tay, không dùng điểm của model.
+> Mã nhóm `2A202603346`, đề N3-07B. Mọi con số là số đo thật từ lần chạy ngày 2026-11-30; precision lấy từ kết quả chấm tay, không dùng điểm của model.
 
 Đề tài của nhóm: **N3-07B · Tìm ca hiếm bằng truy vấn văn bản (CLIP)**, khối "Tạo và tìm dữ liệu".
 Code nằm trong [`rarecase/`](rarecase/); hướng dẫn chạy chi tiết ở [`rarecase/README.md`](rarecase/README.md).
@@ -144,9 +144,10 @@ tìm dùng đúng kho này. Không huấn luyện gì nên không cần tách tr
   ảnh đã chọn, để top K không lặp.
 - Nhãn có nhiễu: có ảnh qua bộ lọc "có người và có ô tô" nhưng nhìn không thấy rõ ô tô (xem phần phân tích lỗi).
 
-**Quyền sử dụng.** Nguồn gốc và giấy phép của từng nhóm ảnh **chưa được xác minh**. Các ảnh `yt_*` là khung hình
-trích từ video YouTube, các nhóm khác chưa rõ nguồn. Vì vậy `rights_status = review` và `share_allowed = no` cho mọi
-mẫu. Repo không chứa ảnh, index hay metadata (đã chặn bằng `.gitignore`); minh chứng chỉ ghi tên file và checksum.
+**Quyền sử dụng.** Theo xác nhận của nhóm, `data_v3_640` được tổng hợp từ nhiều nguồn dữ liệu tự do, dùng cho mục
+đích lab; nhóm không ghi URL nguồn cho từng ảnh. Trong `data_manifest.csv`: `rights_status = allowed`,
+`license_ref = nguon-tu-do-nhieu-nguon`, `approved_use = lab`. `share_allowed = no` vì nhóm không đăng lại ảnh gốc:
+repo không chứa ảnh, index hay metadata (đã chặn bằng `.gitignore`); minh chứng chỉ ghi tên file và checksum MD5.
 Model: trọng số OpenCLIP `laion/CLIP-ViT-B-32-laion2B-s34B-b79K`, giấy phép MIT theo trang model. Nhóm chỉ dùng
 cho mục đích lab.
 
@@ -281,8 +282,14 @@ lượt lướt ảnh theo thứ tự baseline và lượt theo thứ tự pilot
 3. Giải thích một ca sai: `mem_sunset_sunset_frame_02104.jpg`, baseline hạng 1. Ảnh nằm trong video "sunset" nhưng
    trời đã tối, nên nhãn suy từ tên video là sai.
 
-**Đóng góp thành viên:** *(nhóm điền: ai chấm ảnh, ai đo thời gian, ai viết báo cáo, ai trình bày)*
+**Thành viên nhóm** (mã nhóm `2A202603346`):
 
-| Thành viên | Việc |
-|---|---|
-| … | … |
+| Thành viên | Mã học viên | Vai trò / việc |
+|---|---|---|
+| Lê Tiến Bình | 2A202603346 | Trưởng nhóm |
+| Trần Thu Huyền | 2A202603274 | … |
+| Chu Tuấn Ngọc | 2A202603234 | … |
+| Ninh Hải Nam | 2A202603276 | … |
+| Nguyễn Quốc Hưng | 2A202604038 | … |
+
+*(Nhóm điền cột việc: ai chấm ảnh, ai đo thời gian, ai viết báo cáo, ai trình bày demo.)*
