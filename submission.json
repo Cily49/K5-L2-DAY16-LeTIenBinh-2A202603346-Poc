@@ -4,19 +4,19 @@
   "track": "B",
   "status": "draft",
   "protocol": {
-    "pool": "",
-    "evaluation_unit": "image_or_clip",
+    "pool": "data_v3_640-subset-1938",
+    "evaluation_unit": "image",
     "baseline": {
-      "name": "",
-      "seed": null
+      "name": "Lọc theo nhãn có sẵn (metadata), xếp ngẫu nhiên trong ảnh qua lọc",
+      "seed": 0
     },
     "proposed": {
-      "name": "",
+      "name": "Lọc metadata + xếp hạng bằng CLIP (cắt ô 2x2, viền vuông)",
       "seed": null
     },
-    "split_rule": "",
-    "verification_rule": "",
-    "k": null,
-    "scenario": ""
+    "split_rule": "Chốt kho 1938 ảnh (bỏ ảnh trùng byte-by-byte, lấy 15% mỗi nguồn với seed 0, giữ hết ảnh xích lô/ba gác/xe lam/container) trước khi tìm; cả hai cách tìm trên cùng kho, cùng K, cùng ngưỡng bỏ ảnh gần trùng (cosine > 0.95).",
+    "verification_rule": "ĐÚNG: có ít nhất một người đi bộ ở ngoài xe, đứng/đi sát cạnh một ô tô (cùng độ sâu, cách dưới ~1 m). SAI: người ngồi trên xe máy, người ở xa chỉ chồng hình lên xe.",
+    "k": 20,
+    "scenario": "Người đứng cạnh ô tô (truy vấn: \"a person standing next to a car\")"
   }
 }
